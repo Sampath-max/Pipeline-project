@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('cloning the jenkins project') {
             steps {
-                git 'https://github.com/vinaybm12/Jenkins-project.git'
+                  git 'https://github.com/Sampath-max/Pipeline-project.git'
             }
         }
 
