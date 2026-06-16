@@ -21,11 +21,19 @@ pipeline {
 
     post {
         success {
-            echo 'Build completed successfully'
+            mail(
+                to: 'sampathvijay49@gmail.com',
+                subject: 'Build SUCCESS',
+                body: 'Build completed successfully.'
+            )
         }
 
         failure {
-            echo 'Build failed'
+            mail(
+                to: 'sampathvijay49@gmail.com',
+                subject: 'Build FAILED',
+                body: 'Build failed.'
+            )
         }
     }
 }
