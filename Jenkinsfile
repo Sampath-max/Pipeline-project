@@ -6,7 +6,7 @@ pipeline {
         stage('Clone Repository') {
             steps {
                 git branch: 'master',
-                    url: 'https://github.com/sidharthmanimaran/JENKINS--PROJECT-CI-CD-.git'
+                    url: 'https://github.com/Sampath-max/Pipeline-project.git'
             }
         }
 
@@ -19,18 +19,26 @@ pipeline {
         stage('Deploy Website') {
             steps {
                 sh '''
+                set -e
+
                 # Create temp folder on Nginx server
                 ssh -i /var/lib/jenkins/keypair.pem \
                 -o StrictHostKeyChecking=no \
                 ubuntu@13.232.201.86 "mkdir -p /tmp/website"
 
-                # Copy files to Nginx server
+                # Copy only required files (IMPORTANT FIX)
                 scp -i /var/lib/jenkins/keypair.pem \
                 -o StrictHostKeyChecking=no \
-                -r * \
+                index.html style.css script.js \
+                ubuntu@13.232.201.86:/tmp/website/ || true
+
+                # If multiple files/folders exist, use this instead:
+                scp -i /var/lib/jenkins/keypair.pem \
+                -o StrictHostKeyChecking=no \
+                -r ./* \
                 ubuntu@13.232.201.86:/tmp/website/
 
-                # Move files to nginx directory
+                # Deploy to Nginx directory
                 ssh -i /var/lib/jenkins/keypair.pem \
                 -o StrictHostKeyChecking=no \
                 ubuntu@13.232.201.86 "
@@ -41,7 +49,6 @@ pipeline {
                 '''
             }
         }
-
     }
 
     post {
