@@ -3,37 +3,53 @@ pipeline {
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Clone Repository') {
             steps {
-                // Jenkins automatically checks out your repo from SCM
-                // This is optional, but kept for clarity
-                git 'https://github.com/Sampath-max/Pipeline-project.git'
+                git branch: 'master',
+                    url: 'https://github.com/sidharthmanimaran/JENKINS--PROJECT-CI-CD-.git'
             }
         }
 
-        stage('Build Java Project') {
+        stage('Check Files') {
             steps {
-                sh '''
-                javac Test.java
-                java Test
-                '''
+                sh 'ls -la'
             }
         }
 
         stage('Deploy Website') {
             steps {
-                echo "Deploying website..."
-                // Add your deployment commands here
+                sh '''
+                # Create temp folder on Nginx server
+                ssh -i /var/lib/jenkins/keypair.pem \
+                -o StrictHostKeyChecking=no \
+                ubuntu@13.232.201.86 "mkdir -p /tmp/website"
+
+                # Copy files to Nginx server
+                scp -i /var/lib/jenkins/keypair.pem \
+                -o StrictHostKeyChecking=no \
+                -r * \
+                ubuntu@13.232.201.86:/tmp/website/
+
+                # Move files to nginx directory
+                ssh -i /var/lib/jenkins/keypair.pem \
+                -o StrictHostKeyChecking=no \
+                ubuntu@13.232.201.86 "
+                sudo rm -rf /var/www/html/*
+                sudo cp -r /tmp/website/* /var/www/html/
+                sudo systemctl restart nginx
+                "
+                '''
             }
         }
+
     }
 
     post {
         success {
-            echo "Build SUCCESS"
+            echo "Deployment SUCCESS"
         }
         failure {
-            echo "Build FAILED"
+            echo "Deployment FAILED"
         }
     }
 }
