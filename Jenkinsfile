@@ -3,33 +3,37 @@ pipeline {
 
     stages {
 
-        stage('Clone Repository') {
+        stage('Checkout Code') {
             steps {
-                git branch: 'master',
-                url: 'https://github.com/USERNAME/REPOSITORY.git'
+                // Jenkins automatically checks out your repo from SCM
+                // This is optional, but kept for clarity
+                git 'https://github.com/Sampath-max/Pipeline-project.git'
+            }
+        }
+
+        stage('Build Java Project') {
+            steps {
+                sh '''
+                javac Test.java
+                java Test
+                '''
             }
         }
 
         stage('Deploy Website') {
             steps {
-                sh '''
-                ssh -i /var/lib/jenkins/keypair.pem \
-                -o StrictHostKeyChecking=no \
-                ubuntu@<NGINX_PUBLIC_IP> "mkdir -p /tmp/website"
-
-                scp -i /var/lib/jenkins/keypair.pem \
-                -o StrictHostKeyChecking=no \
-                -r * \
-                ubuntu@<NGINX_PUBLIC_IP>:/tmp/website/
-
-                ssh -i /var/lib/jenkins/keypair.pem \
-                -o StrictHostKeyChecking=no \
-                ubuntu@<NGINX_PUBLIC_IP> "
-                sudo cp -r /tmp/website/* /var/www/html/
-                sudo systemctl reload nginx
-                "
-                '''
+                echo "Deploying website..."
+                // Add your deployment commands here
             }
+        }
+    }
+
+    post {
+        success {
+            echo "Build SUCCESS"
+        }
+        failure {
+            echo "Build FAILED"
         }
     }
 }
