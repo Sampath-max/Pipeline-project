@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('cloning the jenkins project') {
             steps {
-                  git 'https://github.com/Sampath-max/Pipeline-project.git'
+                git 'https://github.com/Sampath-max/Pipeline-project.git'
             }
         }
 
@@ -21,27 +21,11 @@ pipeline {
 
     post {
         success {
-            mail(
-                bcc: '',
-                body: 'Build completed successfully.',
-                cc: 'sampathvijay49@gmail.com',
-                from: '',
-                replyTo: '',
-                subject: 'The build was successfully completed',
-                to: 'sampathvijay49@gmail.com'
-            )
+            echo 'Build completed successfully'
         }
 
         failure {
-            mail(
-                bcc: '',
-                body: 'Build failed.',
-                cc: 'sampathvijay49@gmail.com',
-                from: '',
-                replyTo: '',
-                subject: 'The build failed',
-                to: 'sampathvijay49@gmail.com'
-            )
+            echo 'Build failed'
         }
     }
 }
